@@ -9,10 +9,22 @@ pragma solidity ^0.8.0;
 /******************************************************************************/
 
 import {LibDiamond} from "./libraries/LibDiamond.sol";
+import {LibAppStorage} from "./libraries/LibAppStorage.sol";
 import {IDiamondCut} from "./interfaces/IDiamondCut.sol";
 
 contract Diamond {
-    constructor(address _contractOwner, address _diamondCutFacet) payable {
+    constructor(
+        address _contractOwner,
+        address _diamondCutFacet,
+        string memory _name,
+        string memory _symbol,
+        string memory _erc20Name,
+        string memory _erc20Symbol,
+        uint8 _erc20Decimals,
+        uint256 _mintPrice,
+        uint256 _rewardRatePerSecond,
+        uint256 _startTokenId
+    ) payable {
         LibDiamond.setContractOwner(_contractOwner);
 
         // Add the diamondCut external function from the diamondCutFacet
@@ -25,6 +37,19 @@ contract Diamond {
             functionSelectors: functionSelectors
         });
         LibDiamond.diamondCut(cut, address(0), "");
+
+        LibAppStorage.AppStorage storage s = LibAppStorage.appStorage();
+        // ERC721 init
+        s.name = _name;
+        s.symbol = _symbol;
+        // ERC20 init
+        s.erc20Name = _erc20Name;
+        s.erc20Symbol = _erc20Symbol;
+        s.erc20Decimals = _erc20Decimals;
+        // Mint price, staking rewards, token ID counter
+        s.mintPrice = _mintPrice;
+        s.rewardRatePerSecond = _rewardRatePerSecond;
+        s.nextTokenId = _startTokenId;
     }
 
     // Find facet for function that is called and execute the

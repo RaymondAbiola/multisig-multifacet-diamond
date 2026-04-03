@@ -19,7 +19,7 @@ contract DiamondDeployer is DiamondUpgradeHelper {
     function testDeployDiamond() public {
         //deploy facets
         dCutFacet = new DiamondCutFacet();
-        diamond = new Diamond(address(this), address(dCutFacet));
+        diamond = new Diamond(address(this), address(dCutFacet), "DiamondNFT", "DNFT", "DiamondToken", "DTK", 18, 10e18, 1e15, 1);
         dLoupe = new DiamondLoupeFacet();
         ownerF = new OwnershipFacet();
 
